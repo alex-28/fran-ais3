@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Je parle français 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful, simple, big targets for an 8-year-old
+   IDEA: the textbook's dotted blue vocabulary box, turned into game cards
+   PICTURE: hand-drawn SVG family members, toys and pets as the answers
+   COLOUR and TYPE: textbook magenta + cyan on white, sunny yellow for stars; Fredoka + Nunito
+   LAYOUT: magenta header with star counter, tab row, one game card centred */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141826);--ink:light-dark(#1d2233,#eef1f8);--soft:light-dark(#5b6479,#aab3c7);
+--box:light-dark(#e3f4fc,#1c2a3c);--dash:light-dark(#8fd3f2,#2f5c7a);--pink:#e6007e;--cyan:#0097d8;--card:light-dark(#fff,#1d2333);--good:#21a35a;--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.fr,.tab,.opt.t{font-family:Fredoka,Nunito,sans-serif}
+header{background:var(--pink);color:#fff;padding:22px max(5vw,16px) 18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:700}
+header p{margin:4px 0 0;opacity:.92;font-size:16px}
+.stars{display:flex;align-items:center;gap:8px;background:#fff;color:var(--pink);border-radius:40px;padding:6px 18px 6px 8px;font:700 26px Fredoka,sans-serif}
+.stars svg{width:38px;height:38px}
+.stars small{font-size:18px;opacity:.75}
+.ts{font-size:14px;opacity:.8;margin-left:4px}
+.prog{margin:0 0 4px;font-weight:800;color:var(--cyan);font-size:16px}
+.done{text-align:center;padding:10px 0}
+.done .big{font-size:20px;margin:8px 0}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);background:light-dark(#fdf0f7,#22192a)}
+.tab{flex:none;border:0;border-radius:30px;padding:10px 20px;font-size:18px;font-weight:600;background:var(--card);color:var(--ink);cursor:pointer;min-height:46px;box-shadow:0 1px 0 #0001}
+.tab[aria-selected=true]{background:var(--cyan);color:#fff}
+main{max-width:860px;margin:0 auto;padding:22px max(4vw,14px) 48px}
+.box{background:var(--box);border:3px dashed var(--dash);border-radius:24px;padding:clamp(16px,3vw,28px);margin-bottom:22px}
+h2{margin:0 0 4px;font-size:26px;color:var(--pink);line-height:1.15}
+.hint{margin:0 0 14px;color:var(--soft);font-size:16px}
+.q{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.fr{font-size:clamp(22px,4vw,30px);font-weight:600;margin:0;line-height:1.2;color:var(--ink)}
+.spk{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--cyan);color:#fff;cursor:pointer;display:grid;place-items:center}
+.spk svg{width:26px;height:26px}
+.pic{display:flex;justify-content:center;margin:4px 0 14px}
+.pic svg{width:min(320px,80vw);height:auto;border-radius:20px;background:#fff;box-shadow:0 3px 0 #0001}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+.opts.t{grid-template-columns:1fr}
+.opt{border:3px solid transparent;border-radius:20px;background:var(--card);color:var(--ink);cursor:pointer;padding:10px;min-height:56px;font:600 20px Nunito,sans-serif;box-shadow:0 3px 0 #0002;transition:transform .15s}
+.opt svg{width:100%;height:auto;display:block;background:#fff;border-radius:14px}
+.opt:hover{transform:translateY(-2px)}
+.opt.good{border-color:var(--good);background:light-dark(#e3f7ea,#183224)}
+.opt.bad{border-color:var(--bad);animation:shake .4s}
+.opt:disabled{cursor:default}
+button:focus-visible{outline:4px solid #ffc83d;outline-offset:2px}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{50%{transform:scale(1.25)}}
+.pop{animation:pop .4s}
+.fb{min-height:28px;margin:14px 0 6px;font-weight:800;font-size:19px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.next{border:0;border-radius:30px;background:var(--pink);color:#fff;font:700 20px Fredoka,sans-serif;padding:12px 28px;cursor:pointer;min-height:50px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{border:2px solid var(--dash);background:var(--card);color:var(--ink);border-radius:24px;padding:8px 16px;font:700 17px Nunito,sans-serif;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.lbl{font-weight:800;color:var(--soft);font-size:15px;margin-top:8px}
+.build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:18px;align-items:start}
+.build .face svg{width:100%;background:#fff;border-radius:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:12px}
+.card{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:14px 12px;cursor:pointer;text-align:center;min-height:96px;box-shadow:0 3px 0 #0002}
+.card b{display:block;font:600 21px Fredoka,sans-serif;color:var(--cyan)}
+.card span{display:block;margin-top:6px;font-size:17px;color:var(--soft)}
+.card.open span{color:var(--pink);font-weight:800}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pairs .col{display:grid;gap:10px}
+.pairs .opt{font-size:18px}
+.pairs .opt.sel{border-color:var(--cyan)}
+.ward{display:flex;flex-wrap:wrap;gap:8px;min-height:64px}
+.ward svg{width:60px;height:60px;background:#fff;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px}
+.grid .opt.sel{border-color:var(--cyan);background:light-dark(#e3f4fc,#1c2a3c)}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 16px}
+.slot{width:46px;height:56px;border-bottom:4px solid var(--pink);background:var(--card);border-radius:10px 10px 0 0;display:grid;place-items:center;font:700 30px Fredoka,sans-serif;color:var(--pink)}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tile{width:56px;height:56px;border:0;border-radius:14px;background:var(--cyan);color:#fff;font:700 28px Fredoka,sans-serif;cursor:pointer;box-shadow:0 3px 0 #0003}
+.tile:disabled{opacity:.2;cursor:default}
+.tile.bad{background:var(--bad);animation:shake .4s}
+.maze{background:#3f8a32;border-radius:18px;padding:8px;display:grid;gap:0;max-width:560px;margin:0 auto}
+.sign{text-align:center;font:700 16px Fredoka,sans-serif;color:#fff;padding:4px 0 6px}
+.sign.exit{color:#ffd84a}
+.lane{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#f4e2b8;min-height:58px;border-radius:8px}
+.lane>div{display:grid;place-items:center}
+.hero{width:52px;height:52px;animation:pop .5s}
+.hero svg{width:100%;height:100%}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:6px 8px;background:repeating-linear-gradient(45deg,#3f8a32 0 8px,#367a2b 8px 16px)}
+.door{min-height:50px;border:3px solid #8b5a2b;border-radius:12px 12px 4px 4px;background:#fff3d6;color:#3a2a10;font:700 16px Nunito,sans-serif;cursor:pointer;padding:4px;overflow-wrap:anywhere}
+.door.locked{background:#2f6a24;border-color:#2f6a24;cursor:default}
+.door.shut{background:#2f6a24;border-color:#2f6a24}
+.door.open{background:#c9f0d4;border-color:var(--good);color:#145a2e}
+.door.dead{background:#ffd9d9;border-color:var(--bad);color:var(--bad)}
+.opts.two{grid-template-columns:1fr 1fr}.opts.four{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.slot.wd{width:auto;min-width:64px;padding:0 10px;font-size:22px}
+.tile.wd{width:auto;padding:0 14px;font-size:20px;font-family:Nunito,sans-serif;font-weight:800}
+.rules{background:var(--card);border-radius:18px;padding:16px 18px;font-size:17px}
+.rules .rl{margin:12px 0 6px}.rules .rl:first-child{margin-top:0}
+.ex{display:flex;align-items:center;gap:10px;margin:6px 0 6px 6px;font-size:19px}.ex b{color:var(--cyan)}
+.spk.sm{width:36px;height:36px;flex:none;display:inline-grid;vertical-align:middle;margin-right:6px}.spk.sm svg{width:18px;height:18px}
+.rt{border-collapse:collapse;width:100%;font-size:17px}.rt td{padding:6px 8px;border-top:1px solid var(--dash);vertical-align:middle}.rt td:first-child,.rt td:nth-child(2){white-space:nowrap}.rt b{color:var(--pink)}
+@media(max-width:600px){.rt td{display:block;border:0;padding:2px 0}.rt tr{display:block;border-top:1px solid var(--dash);padding:6px 0}}
+.play{margin:4px 0 14px}
+h3.wt{font:600 20px Fredoka,sans-serif;color:var(--pink);margin:18px 0 8px}
+.wrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:8px 12px;margin:0 0 8px;cursor:pointer;font:500 17px Nunito,sans-serif;box-shadow:0 2px 0 #0001;min-height:52px}
+.wrow b{font:600 20px Fredoka,sans-serif;color:var(--cyan);flex:1 1 50%}
+.wrow .u{flex:1 1 50%;color:var(--soft)}
+.wrow .spk.sm{pointer-events:none}
+.wrow.on{outline:3px solid #ffc83d;background:light-dark(#fff8dc,#2d2a1c)}
+@media(max-width:600px){.wrow{flex-wrap:wrap}.wrow b,.wrow .u{flex-basis:calc(100% - 60px)}.wrow .u{margin-left:48px;margin-top:-6px}}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:600px){.build{grid-template-columns:1fr}.build .face{order:-1;max-width:200px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Je parle français! 3</h1><p>Сім’я, ігри, домашні тварини і правило «de» — чий?</p></div>
+  <div class="stars" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#ffc83d" stroke="#f0a400" stroke-width="1.2" stroke-linejoin="round"/></svg><span id="stars">0</span><small id="tot"></small></div>
+</header>
+<nav role="tablist">
+  <button class="tab" role="tab" data-t="words">Слова</button>
+  <button class="tab" role="tab" data-t="pets">Тварини <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="family">Сім’я <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="games">Ігри й речення <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="letters">Букви <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="de">«de» — чий? <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="pairs">Пари <span class="ts"></span></button>
+  <button class="tab" role="tab" data-t="maze">Лабіринт <span class="ts"></span></button>
+</nav>
+<main id="app"></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>';
+let voices=[];
+function loadV(){try{voices=speechSynthesis.getVoices()}catch(e){}}
+loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='fr-FR';u.rate=.8;const v=voices.find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+/* fixed number of tasks: 4+4+4+4 + 4 letters + 5 pairs + 5 maze = 30 stars max */
+const MAX={pets:8,family:14,games:9,letters:10,de:12,pairs:38,maze:18},N={pets:8,family:14,games:9,letters:10,de:12,pairs:7,maze:18};
+const TOTAL=Object.values(MAX).reduce((a,b)=>a+b,0),PSIZE=6,MSIZE=6;
+let P={};try{P=JSON.parse(localStorage.getItem('fr8p3'))||{}}catch(e){P={}}
+for(const k in MAX){if(!P[k]||typeof P[k].i!=='number')P[k]={i:0,s:0};P[k].i=Math.min(Math.max(P[k].i|0,0),N[k]);P[k].s=Math.min(Math.max(P[k].s|0,0),MAX[k])}
+const save=()=>{try{localStorage.setItem('fr8p3',JSON.stringify(P))}catch(e){}};
+function total(){$('#tot').textContent='/ '+TOTAL;const t=Object.keys(MAX).reduce((a,k)=>a+P[k].s,0);$('#stars').textContent=t;
+  document.querySelectorAll('.tab').forEach(b=>{const k=b.dataset.t,s=b.querySelector('.ts');if(s&&MAX[k])s.textContent=P[k].s+'/'+MAX[k]});return t}
+function win(sec){if(P[sec].s<MAX[sec])P[sec].s++;save();total();const p=$('#stars').parentNode;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
+const BIGSTAR='<svg viewBox="0 0 24 24" width="84" height="84"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#ffc83d" stroke="#f0a400" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function finish(box,sec,restart){
+  const t=total();
+  box.innerHTML=`<div class="done">${BIGSTAR}<p class="fr">Bravo! Розділ пройдено!</p><p class="big">Зірочок у цьому розділі: <b>${P[sec].s} з ${MAX[sec]}</b></p><p>Усього: <b>${t} з ${TOTAL}</b>${t===TOTAL?' — Félicitations! Усі зірочки зібрано!':''}</p><button class="next">Пройти ще раз</button><p class="note">Нове проходження починає зірочки цього розділу з нуля.</p></div>`;
+  box.querySelector('.next').onclick=()=>{P[sec]={i:0,s:0};save();total();restart()};
+}
+/* runs a section: a fixed list of tasks, progress kept between visits */
+function run(box,sec,gen,make){
+  const list=gen();
+  const step=()=>{if(P[sec].i>=N[sec])return finish(box,sec,()=>run(box,sec,gen,make));make(box,list[P[sec].i],P[sec].i,step)};
+  step();
+}
+const done=sec=>{P[sec].i++;save()};
+
+const VOC={
+ 'Питання':[['Qu’est-ce que c’est ?','Що це?'],['Qui est-ce ?','Хто це?'],['C’est…','Це…']],
+ 'Це я':[['vivre','жити'],['habiter','жити'],['je vis','я живу'],['nous vivons','ми живемо'],['un frère','брат'],['une sœur','сестра'],['aîné(e)','старший(а)'],['cadet','молодший'],['cadette','молодша']],
+ 'Сімейне фото':[['une maison','будинок'],['un homme','чоловік'],['une femme','жінка'],['un oncle','дядько'],['une moustache','вус'],['gentil','милий'],['énorme','великий'],['une aventure','пригода']],
+ 'Моя сім’я':[['ma famille','моя сім’я'],['une famille unie','дружна сім’я'],['la cousine','двоюрідна сестра'],['au milieu','у центрі'],['un nounours','плюшевий ведмідь'],['porter','носити'],['des lunettes','окуляри']],
+ 'Я граю':[['Je joue à la marelle.','Я граю в класики.'],['Il joue à la balle.','Він грає з м’ячем.'],['Elle joue à la poupée.','Вона грає з лялькою.']],
+ 'Мої тварини':[['un chat','кіт'],['un chien','собака'],['un perroquet','папуга'],['une tortue','черепаха'],['un hamster','хом’ячок'],['un poisson','риба'],['un hérisson','їжачок'],['un pigeon','голуб']]
+};
+
+/* generic question */
+function ask(box,{sec,prog,q,uk,pic,opts,cls,onWin,again}){
+  let tried=false;
+  box.innerHTML=`<p class="prog">${prog}</p><div class="q"><button class="spk" aria-label="Послухати">${SPK}</button><p class="fr"></p></div>${pic?`<div class="pic">${pic}</div>`:''}<div class="opts ${cls||''}">${opts.map((o,i)=>`<button class="opt ${cls||''}" data-i="${i}">${o.html}</button>`).join('')}</div><p class="fb"></p><button class="next" hidden>Далі →</button>`;
+  box.querySelector('.fr').textContent=q;
+  box.querySelector('.spk').onclick=()=>say(q);
+  const fb=box.querySelector('.fb'),nx=box.querySelector('.next');
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const o=opts[+b.dataset.i];
+    if(o.say)say(o.say);
+    if(o.ok){b.classList.add('good');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);fb.className='fb ok';
+      fb.textContent=(tried?'Правильно! (зірочка дається лише з першої спроби) ':'Bravo! +1 ★  ')+(uk||'');
+      if(!tried)win(sec);done(sec);if(!o.say)say('Bravo!');
+      nx.textContent=P[sec].i>=N[sec]?'Готово ★':'Далі →';nx.hidden=false;nx.focus();onWin&&onWin()}
+    else{tried=true;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');fb.className='fb no';fb.textContent='Essaie encore! Спробуй ще раз!'}
+  });
+  nx.onclick=again;
+}
+
+const prog=(sec,i)=>`Завдання ${i+1} з ${N[sec]}`;
+const SKIN='#f6cfa6';
+/* ---------- people ---------- */
+function person(k,o={}){
+  const s=o.s||1,x=o.x||0,ad=k==='man'||k==='woman',hy=ad?28:52,hr=ad?13:12,top=hy+hr-1,lt=ad?86:92;
+  const hair=k==='woman'?'#7a4a22':k==='girl'?'#e0a030':'#4a2e18';
+  let b='';
+  if(k==='woman')b+=`<rect x="${50-hr-3}" y="${hy-hr}" width="${2*hr+6}" height="${2*hr+18}" rx="11" fill="${hair}"/>`;
+  if(k==='girl')b+=`<circle cx="${50-hr-4}" cy="${hy+3}" r="6" fill="${hair}"/><circle cx="${50+hr+4}" cy="${hy+3}" r="6" fill="${hair}"/>`;
+  const leg=k==='man'?'#2b3a67':SKIN;
+  b+=`<rect x="42" y="${lt}" width="6" height="${117-lt}" rx="2" fill="${leg}"/><rect x="52" y="${lt}" width="6" height="${117-lt}" rx="2" fill="${leg}"/><ellipse cx="44" cy="117" rx="6" ry="3" fill="#333"/><ellipse cx="56" cy="117" rx="6" ry="3" fill="#333"/>`;
+  b+=`<path d="M${ad?36:39} ${top+5}L${ad?25:29} ${top+30}M${ad?64:61} ${top+5}L${ad?75:71} ${top+30}" stroke="${SKIN}" stroke-width="5.5" stroke-linecap="round"/>`;
+  if(k==='man')b+=`<rect x="34" y="${top}" width="32" height="${lt+2-top}" rx="9" fill="#2f6fe0"/>`;
+  if(k==='boy')b+=`<rect x="38" y="${top}" width="24" height="${84-top}" rx="7" fill="#3fae4f"/><rect x="38.5" y="82" width="23" height="12" rx="3" fill="#2f6fe0"/>`;
+  if(k==='woman')b+=`<path d="M40 ${top}H60L71 96H29Z" fill="#e6007e"/>`;
+  if(k==='girl')b+=`<path d="M42 ${top}H58L67 95H33Z" fill="#ff8cc6"/>`;
+  b+=`<circle cx="50" cy="${hy}" r="${hr}" fill="${SKIN}"/>`;
+  b+=`<path d="M${50-hr-.5} ${hy}Q${50-hr} ${hy-hr-4} 50 ${hy-hr-2}Q${50+hr} ${hy-hr-4} ${50+hr+.5} ${hy}Q${50+4} ${hy-hr+6} ${50-hr-.5} ${hy}Z" fill="${hair}"/>`;
+  b+=`<circle cx="45.5" cy="${hy+1}" r="1.7" fill="#222"/><circle cx="54.5" cy="${hy+1}" r="1.7" fill="#222"/><path d="M46 ${hy+7}Q50 ${hy+10} 54 ${hy+7}" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round"/>`;
+  if(k==='man')b+=`<path d="M42 ${hy+6}Q46 ${hy+2} 50 ${hy+4.5}Q54 ${hy+2} 58 ${hy+6}Q54 ${hy+5} 50 ${hy+6.5}Q46 ${hy+5} 42 ${hy+6}Z" fill="#3a2414" stroke="#3a2414" stroke-width="1.6" stroke-linejoin="round"/>`;
+  if(o.glasses)b+=`<g fill="none" stroke="#1d1d1d" stroke-width="1.5"><circle cx="45.5" cy="${hy+1}" r="3.8"/><circle cx="54.5" cy="${hy+1}" r="3.8"/><line x1="49.3" y1="${hy+1}" x2="50.7" y2="${hy+1}"/></g>`;
+  const tag=o.name?`<rect x="20" y="122" width="60" height="16" rx="8" fill="#fff" stroke="#e6007e" stroke-width="1.5"/><text x="50" y="134" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#e6007e">${o.name}</text>`:'';
+  return `<g transform="translate(${x} 0)"><g transform="translate(50 119) scale(${s}) translate(-50 -119)">${b}</g>${tag}</g>`;
+}
+const svg=(w,h,c,bg)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="картинка">${bg?`<rect width="${w}" height="${h}" fill="${bg}"/>`:''}${c}</svg>`;
+const ground=w=>`<rect y="119" width="${w}" height="3" fill="#cfd8c0"/>`;
+const pSvg=(k,o)=>svg(100,o&&o.name?140:124,ground(100)+person(k,o));
+
+/* ---------- objects ---------- */
+const house=(s)=>`<g transform="translate(50 112) scale(${s}) translate(-50 -112)"><rect x="22" y="56" width="56" height="56" fill="#f2c14e"/><path d="M14 58L50 22L86 58Z" fill="#e5484d"/><rect x="44" y="82" width="14" height="30" rx="2" fill="#8b5a2b"/><rect x="28" y="66" width="12" height="12" fill="#bfe3ff" stroke="#fff" stroke-width="2"/><rect x="62" y="66" width="12" height="12" fill="#bfe3ff" stroke="#fff" stroke-width="2"/><rect x="64" y="30" width="8" height="18" fill="#a33"/></g>`;
+const OBJ={
+ maison:{fr:'une maison',uk:'будинок',d:house(1)},
+ nounours:{fr:'un nounours',uk:'плюшевий ведмідь',d:`<g fill="#b07a45"><circle cx="34" cy="22" r="9"/><circle cx="66" cy="22" r="9"/><circle cx="50" cy="34" r="20"/><ellipse cx="50" cy="74" rx="24" ry="24"/><circle cx="26" cy="62" r="9"/><circle cx="74" cy="62" r="9"/><circle cx="36" cy="96" r="10"/><circle cx="64" cy="96" r="10"/></g><ellipse cx="50" cy="40" rx="9" ry="7" fill="#e7c49a"/><ellipse cx="50" cy="76" rx="13" ry="14" fill="#e7c49a"/><circle cx="43" cy="30" r="2.4" fill="#222"/><circle cx="57" cy="30" r="2.4" fill="#222"/><ellipse cx="50" cy="37" rx="3.5" ry="2.5" fill="#222"/><path d="M44 18L50 24L56 18" fill="#e5484d"/>`},
+ lunettes:{fr:'des lunettes',uk:'окуляри',d:`<g fill="#d8eefc" stroke="#1d1d1d" stroke-width="4"><circle cx="30" cy="54" r="17"/><circle cx="70" cy="54" r="17"/></g><path d="M47 52Q50 47 53 52" fill="none" stroke="#1d1d1d" stroke-width="4"/><path d="M13 50L4 40M87 50L96 40" stroke="#1d1d1d" stroke-width="4" stroke-linecap="round"/>`},
+ moustache:{fr:'une moustache',uk:'вус',d:`<path d="M8 58Q20 30 50 48Q80 30 92 58Q78 48 64 58Q56 62 50 56Q44 62 36 58Q22 48 8 58Z" fill="#3a2414"/>`},
+ marelle:{fr:'la marelle',uk:'класики',d:`<rect width="100" height="100" fill="#d9dde2"/><g fill="none" stroke="#fff" stroke-width="2.5"><rect x="38" y="78" width="24" height="18"/><rect x="38" y="60" width="24" height="18"/><rect x="26" y="42" width="24" height="18"/><rect x="50" y="42" width="24" height="18"/><rect x="38" y="24" width="24" height="18"/><path d="M38 24Q50 4 62 24"/></g><g font-family="Fredoka,sans-serif" font-size="11" fill="#fff" text-anchor="middle"><text x="50" y="91">1</text><text x="50" y="73">2</text><text x="38" y="55">3</text><text x="62" y="55">4</text><text x="50" y="37">5</text></g><ellipse cx="62" cy="88" rx="5" ry="3" fill="#e5484d"/>`},
+ balle:{fr:'la balle',uk:'м’яч',d:`<circle cx="50" cy="52" r="34" fill="#e5484d"/><path d="M16 52H84" stroke="#fff" stroke-width="8"/><path d="M50 18V86" stroke="#2f6fe0" stroke-width="8"/><circle cx="38" cy="38" r="6" fill="#fff" opacity=".6"/>`},
+ poupee:{fr:'la poupée',uk:'лялька',d:`<circle cx="50" cy="28" r="15" fill="#ffd23d"/><circle cx="50" cy="32" r="12" fill="${SKIN}"/><path d="M38 28Q50 12 62 28Q56 20 50 22Q44 20 38 28Z" fill="#ffd23d"/><circle cx="45.5" cy="32" r="1.8" fill="#222"/><circle cx="54.5" cy="32" r="1.8" fill="#222"/><path d="M46 38Q50 41 54 38" fill="none" stroke="#e5484d" stroke-width="1.6"/><path d="M41 44H59L72 86H28Z" fill="#a46ee0"/><path d="M41 48L30 66M59 48L70 66" stroke="${SKIN}" stroke-width="5" stroke-linecap="round"/><rect x="42" y="86" width="5" height="10" fill="${SKIN}"/><rect x="53" y="86" width="5" height="10" fill="${SKIN}"/><path d="M50 16L44 10V22ZM50 16L56 10V22Z" fill="#e5484d"/>`}
+};
+const oSvg=o=>svg(100,100,o.d);
+
+/* ---------- pets ---------- */
+const E=(x,y,r=3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#1d1d1d"/><circle cx="${x+1}" cy="${y-1}" r="${r/3}" fill="#fff"/>`;
+const PETS=[
+ {fr:'un chat',uk:'кіт',d:`<path d="M68 82Q92 80 88 58" fill="none" stroke="#f39a2b" stroke-width="8" stroke-linecap="round"/><ellipse cx="50" cy="74" rx="24" ry="20" fill="#f39a2b"/><path d="M30 24L34 4L46 18Z" fill="#f39a2b"/><path d="M70 24L66 4L54 18Z" fill="#f39a2b"/><circle cx="50" cy="36" r="22" fill="#f39a2b"/><g stroke="#d97a12" stroke-width="3" stroke-linecap="round"><line x1="44" y1="16" x2="44" y2="22"/><line x1="50" y1="15" x2="50" y2="22"/><line x1="56" y1="16" x2="56" y2="22"/></g>${E(42,34)}${E(58,34)}<path d="M47 42H53L50 46Z" fill="#e85d8a"/><g stroke="#7a4a22" stroke-width="1.2"><line x1="36" y1="44" x2="22" y2="42"/><line x1="36" y1="47" x2="22" y2="50"/><line x1="64" y1="44" x2="78" y2="42"/><line x1="64" y1="47" x2="78" y2="50"/></g><ellipse cx="50" cy="82" rx="11" ry="9" fill="#fde3b0"/>`},
+ {fr:'un chien',uk:'собака',d:`<ellipse cx="25" cy="44" rx="11" ry="24" fill="#6b4226" transform="rotate(15 25 44)"/><ellipse cx="75" cy="44" rx="11" ry="24" fill="#6b4226" transform="rotate(-15 75 44)"/><circle cx="50" cy="44" r="27" fill="#b07a45"/><ellipse cx="50" cy="62" rx="16" ry="13" fill="#e7c49a"/><circle cx="62" cy="36" r="8" fill="#e7c49a"/>${E(40,38)}${E(61,37)}<ellipse cx="50" cy="55" rx="6" ry="4.5" fill="#1d1d1d"/><path d="M50 60V66M44 66Q50 70 56 66" fill="none" stroke="#1d1d1d" stroke-width="2"/><path d="M48 68Q50 80 54 68Z" fill="#e85d8a"/>`},
+ {fr:'un perroquet',uk:'папуга',d:`<path d="M44 74L30 98L44 92L52 98Z" fill="#2f6fe0"/><ellipse cx="52" cy="58" rx="20" ry="27" fill="#3fae4f"/><path d="M40 50Q30 70 46 84Q40 66 52 56Z" fill="#e5484d"/><circle cx="56" cy="26" r="16" fill="#3fae4f"/><path d="M68 22Q84 26 74 42Q72 32 66 32Z" fill="#ffd23d" stroke="#c99a00" stroke-width="1"/><circle cx="58" cy="22" r="5" fill="#fff"/>${E(59,22,2.4)}<rect x="30" y="88" width="50" height="4" rx="2" fill="#8b5a2b"/>`},
+ {fr:'une tortue',uk:'черепаха',d:`<ellipse cx="86" cy="64" rx="10" ry="8" fill="#9bd06b"/>${E(88,61,2)}<g fill="#9bd06b"><ellipse cx="26" cy="78" rx="7" ry="9"/><ellipse cx="70" cy="78" rx="7" ry="9"/><path d="M14 66L4 70L14 72Z"/></g><path d="M12 72Q14 30 48 28Q82 30 84 72Z" fill="#3f8a32"/><g fill="none" stroke="#9bd06b" stroke-width="2.5"><path d="M38 40L48 34L58 40L56 52H40Z"/><path d="M40 52L30 64M56 52L66 64M48 34V28"/></g><rect x="12" y="70" width="72" height="6" rx="3" fill="#2f6a24"/>`},
+ {fr:'un hamster',uk:'хом’ячок',d:`<circle cx="30" cy="30" r="9" fill="#e0a865"/><circle cx="70" cy="30" r="9" fill="#e0a865"/><circle cx="30" cy="30" r="4.5" fill="#f7b6b6"/><circle cx="70" cy="30" r="4.5" fill="#f7b6b6"/><ellipse cx="50" cy="60" rx="36" ry="32" fill="#e0a865"/><ellipse cx="50" cy="70" rx="22" ry="20" fill="#fff4e0"/><ellipse cx="30" cy="58" rx="9" ry="7" fill="#f7cfa0"/><ellipse cx="70" cy="58" rx="9" ry="7" fill="#f7cfa0"/>${E(40,46)}${E(60,46)}<circle cx="50" cy="54" r="3" fill="#e85d8a"/><path d="M46 60Q50 63 54 60" fill="none" stroke="#7a4a22" stroke-width="1.5"/><g fill="#f7b6b6"><ellipse cx="38" cy="90" rx="6" ry="3"/><ellipse cx="62" cy="90" rx="6" ry="3"/></g>`},
+ {fr:'un poisson',uk:'риба',d:`<rect width="100" height="100" fill="#dff3ff"/><path d="M74 50L96 32V68Z" fill="#f39a2b"/><ellipse cx="46" cy="50" rx="32" ry="22" fill="#ff8a1f"/><path d="M40 30Q50 18 60 30Z" fill="#f39a2b"/><path d="M30 34Q24 50 30 66" fill="none" stroke="#ffd23d" stroke-width="3"/>${E(26,46,3.5)}<path d="M14 56Q18 58 22 56" fill="none" stroke="#7a2a00" stroke-width="1.5"/><g fill="none" stroke="#7cc4f0" stroke-width="2"><circle cx="16" cy="24" r="4"/><circle cx="8" cy="12" r="2.5"/></g>`},
+ {fr:'un hérisson',uk:'їжачок',d:`<path d="M10 78Q8 40 48 30Q86 30 88 78Z" fill="#6b4226"/><g fill="#4a2e18">${[...Array(9)].map((_,k)=>{const a=Math.PI*(1-k/8),x=48+40*Math.cos(a),y=78-44*Math.sin(a);return `<path d="M${(x-6).toFixed(1)} ${(y+6).toFixed(1)}L${(48+52*Math.cos(a)).toFixed(1)} ${(78-56*Math.sin(a)).toFixed(1)}L${(x+6).toFixed(1)} ${(y+6).toFixed(1)}Z"/>`}).join('')}</g><path d="M60 56Q92 58 96 72Q84 80 60 78Z" fill="#e7c49a"/><circle cx="96" cy="71" r="4" fill="#1d1d1d"/>${E(76,64,2.6)}<g fill="#4a2e18"><rect x="24" y="76" width="8" height="10" rx="3"/><rect x="56" y="76" width="8" height="10" rx="3"/></g>`},
+ {fr:'un pigeon',uk:'голуб',d:`<path d="M20 60L2 52L6 70Z" fill="#7d8896"/><ellipse cx="46" cy="62" rx="30" ry="20" fill="#a3adb9"/><path d="M30 56Q46 46 62 60Q46 70 30 56Z" fill="#7d8896"/><path d="M62 52Q64 30 72 26" fill="none" stroke="#6aa88f" stroke-width="12" stroke-linecap="round"/><circle cx="72" cy="26" r="11" fill="#8d97a4"/><path d="M82 24L92 28L82 30Z" fill="#555"/>${E(74,23,2.4)}<g stroke="#e5848a" stroke-width="3" stroke-linecap="round"><line x1="40" y1="80" x2="38" y2="94"/><line x1="54" y1="80" x2="56" y2="94"/></g>`}
+];
+const petSvg=p=>svg(100,100,p.d);
+const PET=fr=>PETS.find(p=>p.fr===fr);
+
+/* ---------- pets section ---------- */
+const cest=fr=>fr.startsWith('des ')?`Ce sont ${fr}.`:`C’est ${fr}.`;
+function petsGen(){return shuffle(PETS).map((p,k)=>({p,type:k%2?'find':'name'}))}
+function petsQuiz(box,t,i,next){
+  const base={sec:'pets',prog:prog('pets',i),again:next,uk:`${cest(t.p.fr)} — Це ${t.p.uk}.`};
+  if(t.type==='name'){const o=shuffle([t.p,...shuffle(PETS.filter(x=>x!==t.p)).slice(0,2)]);
+    ask(box,{...base,cls:'t',q:'Qu’est-ce que c’est?',pic:petSvg(t.p),opts:o.map(x=>({html:cest(x.fr),say:cest(x.fr),ok:x===t.p}))})}
+  else{const o=shuffle([t.p,...shuffle(PETS.filter(x=>x!==t.p)).slice(0,3)]);
+    ask(box,{...base,q:`Trouve ${t.p.fr}!`,opts:o.map(x=>({html:petSvg(x),say:x.fr,ok:x===t.p}))})}
+}
+
+/* ---------- family section ---------- */
+const PEOPLE=[{k:'man',fr:'un homme',uk:'чоловік'},{k:'woman',fr:'une femme',uk:'жінка'},{k:'boy',fr:'un frère',uk:'брат'},{k:'girl',fr:'une sœur',uk:'сестра'}];
+const OBJS=['maison','nounours','lunettes','moustache'].map(k=>OBJ[k]);
+const SIZE=[{k:'boy',fr:'le frère cadet',uk:'молодший брат',small:1},{k:'boy',fr:'le frère aîné',uk:'старший брат',small:0},{k:'girl',fr:'la sœur cadette',uk:'молодша сестра',small:1},{k:'girl',fr:'la sœur aînée',uk:'старша сестра',small:0}];
+function familyGen(){
+  const ppl=shuffle(PEOPLE).map(p=>({type:'qui',p})),obj=shuffle(OBJS).map(o=>({type:'quoi',o}));
+  const sz=[rnd(SIZE.slice(0,2)),rnd(SIZE.slice(2))].map(s=>({type:'size',s}));
+  const extra=shuffle([{type:'enorme'},{type:'lunettes'},{type:'milieu'},{type:'famille'}]);
+  return [ppl[0],obj[0],sz[0],ppl[1],extra[0],obj[1],ppl[2],extra[1],sz[1],obj[2],extra[2],ppl[3],obj[3],extra[3]];
+}
+function familyQuiz(box,t,i,next){
+  const base={sec:'family',prog:prog('family',i),again:next};
+  if(t.type==='qui'){const o=shuffle([t.p,...shuffle(PEOPLE.filter(x=>x!==t.p)).slice(0,2)]);
+    return ask(box,{...base,cls:'t',q:'Qui est-ce?',uk:`${cest(t.p.fr)} — Це ${t.p.uk}.`,pic:pSvg(t.p.k),opts:o.map(x=>({html:cest(x.fr),say:cest(x.fr),ok:x===t.p}))})}
+  if(t.type==='quoi'){const o=shuffle([t.o,...shuffle(OBJS.filter(x=>x!==t.o)).slice(0,2)]);
+    return ask(box,{...base,cls:'t',q:'Qu’est-ce que c’est?',uk:`${cest(t.o.fr)} — Це ${t.o.uk}.`,pic:oSvg(t.o),opts:o.map(x=>({html:cest(x.fr),say:cest(x.fr),ok:x===t.o}))})}
+  if(t.type==='size'){const big=svg(100,124,ground(100)+person(t.s.k,{s:1.08})),small=svg(100,124,ground(100)+person(t.s.k,{s:.68}));
+    return ask(box,{...base,q:`Trouve ${t.s.fr}!`,uk:`${t.s.fr} — ${t.s.uk}`,opts:shuffle([{html:small,ok:!!t.s.small},{html:big,ok:!t.s.small}])})}
+  if(t.type==='enorme')
+    return ask(box,{...base,q:'Trouve une maison énorme!',uk:'une maison énorme — великий будинок',opts:shuffle([{html:svg(100,116,house(1.05)),ok:true},{html:svg(100,116,house(.45)),ok:false}])});
+  if(t.type==='lunettes'){const ks=shuffle(['man','woman','boy','girl']).slice(0,3),g=rnd([0,1,2]);
+    return ask(box,{...base,q:'Qui porte des lunettes?',uk:'porter des lunettes — носити окуляри',opts:ks.map((k,j)=>({html:pSvg(k,{glasses:j===g}),ok:j===g}))})}
+  if(t.type==='milieu'){const ks=shuffle(PEOPLE).slice(0,3),m=ks[1];
+    return ask(box,{...base,cls:'t',q:'Qui est au milieu?',uk:`Au milieu, c’est ${m.fr}. — У центрі ${m.uk}.`,pic:svg(300,124,ground(300)+ks.map((p,j)=>person(p.k,{x:j*100})).join('')),
+      opts:shuffle(ks).map(p=>({html:cest(p.fr),say:cest(p.fr),ok:p===m}))})}
+  return ask(box,{...base,cls:'t',q:'Qu’est-ce que c’est?',uk:'C’est ma famille. Une famille unie! — Це моя сім’я. Дружна сім’я!',
+    pic:svg(400,124,ground(400)+person('man',{x:0})+person('woman',{x:90})+person('boy',{x:180})+person('girl',{x:260})+`<g transform="translate(330 64) scale(.56)">${PET('un chat').d}</g>`),
+    opts:shuffle([{html:'C’est ma famille.',say:'C’est ma famille.',ok:true},{html:'C’est une aventure.',say:'C’est une aventure.'},{html:'C’est une maison.',say:'C’est une maison.'}])});
+}
+
+/* ---------- word tiles (letters and sentences) ---------- */
+const joinT=a=>a.join(' ').replace(/’ /g,'’').replace(/ \?/g,' ?').replace(/ \./g,'.');
+function tilesQuiz(box,t,i,next){
+  const sec=t.sec,words=!!t.tokens,L=t.tokens||[...t.w],tiles=shuffle(L),said=words?joinT(L):t.w;
+  let tried=false,pos=0;
+  box.innerHTML=`<p class="prog">${prog(sec,i)}</p><div class="q"><button class="spk" aria-label="Послухати">${SPK}</button><p class="fr"></p></div>${t.pic?`<div class="pic">${t.pic()}</div>`:''}<div class="slots">${L.map(()=>`<span class="slot${words?' wd':''}"></span>`).join('')}</div><div class="tiles">${tiles.map((ch,j)=>`<button class="tile${words?' wd':''}" data-j="${j}"></button>`).join('')}</div><p class="fb"></p><button class="next" hidden>Далі →</button>`;
+  box.querySelector('.fr').textContent=words?`Склади речення: «${t.uk}»`:`Склади слово: «${t.uk}»`;
+  box.querySelectorAll('.tile').forEach((b,j)=>b.textContent=tiles[j]);
+  const slots=box.querySelectorAll('.slot'),fb=box.querySelector('.fb'),nx=box.querySelector('.next');
+  box.querySelector('.spk').onclick=()=>say(said);
+  box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
+    const ch=tiles[+b.dataset.j];
+    if(ch===L[pos]){slots[pos].textContent=ch;slots[pos].classList.add('full');b.disabled=true;pos++;fb.textContent='';
+      if(pos===L.length){if(!tried)win(sec);done(sec);say(said);fb.className='fb ok';fb.textContent=(tried?'Правильно! (зірочка — лише без помилок) ':'Bravo! +1 ★  ')+said+' — '+t.uk;
+        box.querySelectorAll('.tile').forEach(x=>x.disabled=true);nx.textContent=P[sec].i>=N[sec]?'Готово ★':'Далі →';nx.hidden=false;nx.focus()}}
+    else{tried=true;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');fb.className='fb no';fb.textContent=words?'Не це слово. Подумай, яке йде далі!':'Не ця літера. Спробуй ще!'}
+  });
+  nx.onclick=next;
+}
+
+/* ---------- games and sentences ---------- */
+const PLAY=[
+ {fr:'Je joue à la marelle.',uk:'Я граю в класики.',pic:()=>oSvg(OBJ.marelle)},
+ {fr:'Il joue à la balle.',uk:'Він грає з м’ячем.',pic:()=>svg(170,124,ground(170)+person('boy')+`<g transform="translate(96 62) scale(.55)">${OBJ.balle.d}</g>`)},
+ {fr:'Elle joue à la poupée.',uk:'Вона грає з лялькою.',pic:()=>svg(170,124,ground(170)+person('girl')+`<g transform="translate(92 58) scale(.6)">${OBJ.poupee.d}</g>`)}
+];
+const SENT=[
+ ['C’est ma famille.','Це моя сім’я.'],['Il porte des lunettes.','Він носить окуляри.'],['Qu’est-ce que c’est ?','Що це?'],['Qui est-ce ?','Хто це?'],
+ ['C’est une famille unie.','Це дружна сім’я.'],['Le chat est au milieu.','Кіт у центрі.']
+];
+const tok=s=>s.replace(/\.$/,'').split(' ').filter(Boolean);
+function gamesGen(){return [...shuffle(PLAY).map(p=>({type:'pic',p})),...shuffle(SENT).map(s=>({type:'build',s}))]}
+function gamesQuiz(box,t,i,next){
+  if(t.type==='pic')return ask(box,{sec:'games',prog:prog('games',i),again:next,cls:'t',q:'Qu’est-ce qu’on fait?',uk:`${t.p.fr} — ${t.p.uk}`,pic:t.p.pic(),opts:shuffle(PLAY).map(x=>({html:x.fr,say:x.fr,ok:x===t.p}))});
+  tilesQuiz(box,{sec:'games',tokens:tok(t.s[0]),uk:t.s[1]},i,next);
+}
+
+/* ---------- letters ---------- */
+const bare=f=>f.replace(/^(un|une|des|la|le) /,'');
+const SPELL={
+ p:PETS.map(p=>({w:bare(p.fr),uk:p.uk,pic:()=>petSvg(p)})),
+ f:[...PEOPLE.map(p=>({w:bare(p.fr),uk:p.uk,pic:()=>pSvg(p.k)})),...Object.values(OBJ).map(o=>({w:bare(o.fr),uk:o.uk,pic:()=>oSvg(o)})),{w:'oncle',uk:'дядько',pic:()=>pSvg('man')},{w:'famille',uk:'сім’я',pic:()=>svg(300,124,ground(300)+person('man')+person('woman',{x:100})+person('girl',{x:200}))}]
+};
+const spellGen=()=>[...shuffle(SPELL.p).slice(0,5),...shuffle(SPELL.f).slice(0,5)].map((t,k,a)=>a[(k%2)*5+Math.floor(k/2)]).map(t=>({...t,sec:'letters'}));
+const spellQuiz=tilesQuiz;
+
+/* ---------- de: possession ---------- */
+const NAMES=[['Léa','Леї'],['Paul','Поля'],['Marie','Марі'],['Tom','Тома'],['Sophie','Софі'],['Anna','Анни'],['Emma','Емми'],['Olivier','Олів’є'],['Inès','Інес'],['Hugo','Гюго']];
+const vowel=n=>/^[aeiouyhéèêîâ]/i.test(n);
+const deN=n=>vowel(n)?`d’${n}`:`de ${n}`;
+const THINGS=[['le chat','кіт'],['le chien','собака'],['la tortue','черепаха'],['le hamster','хом’ячок'],['la poupée','лялька'],['la balle','м’яч'],['le nounours','плюшевий ведмідь'],['la maison','будинок'],['le perroquet','папуга'],['les lunettes','окуляри'],['le poisson','риба']];
+const OWN=[['le','frère','брата'],['la','sœur','сестри'],['l’','oncle','дядька'],['l’','homme','чоловіка'],['la','femme','жінки'],['la','cousine','двоюрідної сестри'],['le','chat','кота'],['le','chien','собаки'],['les','cousines','двоюрідних сестер'],['les','frères','братів']];
+const DE={le:'du',la:'de la','l’':'de l’',les:'des'};
+const ownPhrase=o=>`${DE[o[0]]==='de l’'?'de l’'+o[1]:DE[o[0]]+' '+o[1]}`;
+function deGen(){
+  const n=shuffle(NAMES),th=shuffle(THINGS),ow=shuffle(OWN),pets=shuffle(PETS.slice(0,5));
+  const nv=n.filter(x=>vowel(x[0])),nc=n.filter(x=>!vowel(x[0]));
+  const A=[nv[0],nc[0],nv[1],nc[1]].map((nm,k)=>({type:'a',nm,th:th[k]}));
+  const B=ow.slice(0,4).map((o,k)=>({type:'b',o,th:th[4+k]}));
+  const C=[0,1].map(k=>({type:'c',nm:n[k+4],kid:k?'boy':'girl',pet:pets[k]}));
+  const D=[0,1].map(k=>({type:'d',nm:k?nv[2]:nc[2],th:th[8+k]}));
+  return [A[0],B[0],C[0],A[1],B[1],D[0],A[2],B[2],C[1],B[3],D[1],A[3]];
+}
+function deQuiz(box,t,i,next){
+  const base={sec:'de',prog:prog('de',i),again:next};
+  if(t.type==='a'){const right=vowel(t.nm[0])?'d’':'de';
+    return ask(box,{...base,cls:'t two',q:`${t.th[0]} ___ ${t.nm[0]}`,uk:`${t.th[0]} ${deN(t.nm[0])} — ${t.th[1]} ${t.nm[1]}`,opts:[{html:'de',ok:right==='de'},{html:'d’',ok:right==='d’'}].map(o=>({...o,say:o.ok?`${t.th[0]} ${deN(t.nm[0])}`:''}))})}
+  if(t.type==='b'){const right=DE[t.o[0]];
+    return ask(box,{...base,cls:'t four',q:`${t.th[0]} ___ ${t.o[1]}`,uk:`${t.th[0]} ${ownPhrase(t.o)} — ${t.th[1]} ${t.o[2]}`,opts:['du','de la','de l’','des'].map(x=>({html:x,ok:x===right,say:x===right?`${t.th[0]} ${ownPhrase(t.o)}`:''}))})}
+  if(t.type==='c'){const nm=t.nm[0],pet=bare(t.pet.fr),art=t.pet.fr.startsWith('une')?'la':'le',op=rnd(PETS.filter(p=>p!==t.pet)),other=bare(op.fr),oart=op.fr.startsWith('une')?'la':'le';
+    const right=`C’est ${art} ${pet} ${deN(nm)}.`;
+    return ask(box,{...base,cls:'t',q:'Qu’est-ce que c’est?',uk:`${right} — Це ${t.pet.uk} ${t.nm[1]}.`,
+      pic:svg(190,140,ground(190)+person(t.kid,{name:nm})+`<g transform="translate(96 54) scale(.66)">${t.pet.d}</g>`),
+      opts:shuffle([{html:right,ok:true},{html:`C’est ${oart} ${other} ${deN(nm)}.`},{html:`C’est ${nm} de ${art} ${pet}.`}]).map(o=>({...o,say:o.html}))})}
+  const toks=['C’est',...t.th[0].replace('’','’ ').split(' '),...(vowel(t.nm[0])?['d’',t.nm[0]]:['de',t.nm[0]])];
+  tilesQuiz(box,{sec:'de',tokens:toks,uk:`Це ${t.th[1]} ${t.nm[1]}.`},i,next);
+}
+const RULES=`<div class="rules">
+<p class="rl">Щоб сказати, <b>чиє</b> щось, французи кажуть спершу <b>що</b>, потім <b>de</b>, потім <b>чиє</b> (кого):</p>
+<div class="ex"><button class="spk sm" data-s="le chat de Marie">${SPK}</button><b>le chat de Marie</b> — кіт Марі</div>
+<div class="ex"><button class="spk sm" data-s="la maison de Paul">${SPK}</button><b>la maison de Paul</b> — будинок Поля</div>
+<p class="rl">1. Перед голосною (a, e, i, o, u, y) і перед <b>h</b> пишемо <b>d’</b>:</p>
+<div class="ex"><button class="spk sm" data-s="le chien d’Anna">${SPK}</button><b>le chien d’Anna</b> — собака Анни</div>
+<div class="ex"><button class="spk sm" data-s="la balle d’Hugo">${SPK}</button><b>la balle d’Hugo</b> — м’яч Гюго</div>
+<p class="rl">2. Якщо перед власником стоїть артикль, <b>de</b> з ним зливається:</p>
+<table class="rt"><tr><td>de + le</td><td>= <b>du</b></td><td><button class="spk sm" data-s="le nounours du frère">${SPK}</button>le nounours <b>du</b> frère — ведмедик брата</td></tr>
+<tr><td>de + la</td><td>= <b>de la</b></td><td><button class="spk sm" data-s="la poupée de la sœur">${SPK}</button>la poupée <b>de la</b> sœur — лялька сестри</td></tr>
+<tr><td>de + l’</td><td>= <b>de l’</b></td><td><button class="spk sm" data-s="la maison de l’oncle">${SPK}</button>la maison <b>de l’</b>oncle — будинок дядька</td></tr>
+<tr><td>de + les</td><td>= <b>des</b></td><td><button class="spk sm" data-s="la balle des cousines">${SPK}</button>la balle <b>des</b> cousines — м’яч двоюрідних сестер</td></tr></table>
+<p class="rl">Запитати, чиє це: <b>C’est le chat de qui?</b> — Чий це кіт? → <b>C’est le chat de Marie.</b></p>
+</div>`;
+
+/* ---------- maze hero ---------- */
+const HERO=()=>petSvg(PET('un chat'));
+
+/* ---------- pairs ---------- */
+/* ---------- pairs ---------- */
+const PAIRPOOL=['Місяці','Одяг','Зоопарк','Кольори'];
+const PB=Math.floor(MAX.pairs/N.pairs),PX=MAX.pairs%N.pairs,pstart=r=>r*PB+Math.min(r,PX);
+const pairsGen=()=>{const all=shuffle(Object.values(VOC).flat());return [...Array(N.pairs)].map((_,r)=>all.slice(pstart(r),pstart(r+1)))};
+/* two columns: French on the left, translations on the right, never on the same row */
+function pairs(box,set,round,next){
+  P.pairs.s=Math.min(P.pairs.s,pstart(round));save();total();
+  box.innerHTML=`<p class="prog">Гра ${round+1} з ${N.pairs} · ${set.length} пар</p><p class="hint">Натисни слово французькою зліва, потім його переклад справа.</p><div class="pairs"><div class="col" id="cf"></div><div class="col" id="cu"></div></div><p class="fb"></p><button class="next" hidden>Далі →</button>`;
+  const cf=box.querySelector('#cf'),cu=box.querySelector('#cu'),fb=box.querySelector('.fb'),nx=box.querySelector('.next');
+  const mk=(col,arr,side)=>arr.forEach(([f,u])=>{const b=document.createElement('button');b.className='opt t';b.textContent=side?u:f;b.dataset.f=f;b.dataset.u=u;b.dataset.side=side;col.appendChild(b)});
+  const L=shuffle(set);let R,n=0;do{R=shuffle(set);n++}while(n<200&&R.some((w,k)=>w===L[k]));
+  mk(cf,L,0);mk(cu,R,1);
+  let sel=null,found=0;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(b.dataset.side==='0'){say(b.dataset.f);box.querySelectorAll('#cf .opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b;fb.textContent='';return}
+    if(!sel){fb.className='fb no';fb.textContent='Спочатку вибери французьке слово зліва';return}
+    if(b.dataset.u===sel.dataset.u){const lf=sel.dataset.f;const first=!sel.dataset.err;[b,sel].forEach(x=>{x.classList.remove('sel');x.classList.add('good');x.disabled=true});sel=null;found++;if(first)win('pairs');fb.className='fb ok';fb.textContent=(first?'Bravo! +1 ★  ':'Правильно! (зірочка — лише з першої спроби)  ')+lf+' — '+b.textContent;
+      if(found===set.length){fb.textContent='Super! Усі пари знайдено!';say('Super!');done('pairs');nx.textContent=P.pairs.i>=N.pairs?'Готово ★':'Наступна гра →';nx.hidden=false}}
+    else{sel.dataset.err=1;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');fb.className='fb no';fb.textContent='Essaie encore! Спробуй ще раз!'}
+  });
+  nx.onclick=next;
+}
+
+/* ---------- maze ---------- */
+function mazeGen(){
+  const pool=Object.values(VOC).flat(),qs=shuffle(pool).slice(0,N.maze),used=new Set(qs);
+  let rest=shuffle(pool.filter(w=>!used.has(w)));
+  return qs.map(w=>{const pick=[];while(pick.length<2){let x=rest.find(y=>y[1]!==w[1]&&!pick.includes(y));if(x){rest=rest.filter(y=>y!==x)}else{x=rnd(pool.filter(y=>y!==w&&y[1]!==w[1]&&!pick.includes(y)))}pick.push(x)}
+    const doors=shuffle([w,...pick]);return {w,doors,col:doors.indexOf(w)}});
+}
+function maze(box){
+  const all=mazeGen();let tried=false,rows;
+  const lane=(col,extra)=>`<div class="lane">${[0,1,2].map(c=>`<div>${c===col?`<div class="hero">${HERO()}</div>`:''}</div>`).join('')}${extra||''}</div>`;
+  const draw=(msg)=>{
+    const gi=P.maze.i;
+    if(gi>=N.maze)return finish(box,'maze',()=>maze(box));
+    const bi=Math.floor(gi/MSIZE),i=gi%MSIZE;rows=all.slice(bi*MSIZE,bi*MSIZE+MSIZE);
+    if(i===0&&msg&&msg[0]==='ok'&&gi>0&&!msg.shown){box.innerHTML=`<div class="done">${BIGSTAR}<p class="fr">SORTIE! Котик вибрався!</p><p class="big">Лабіринт ${bi} з ${N.maze/MSIZE} пройдено.</p><button class="next">Наступний лабіринт →</button></div>`;box.querySelector('.next').onclick=()=>draw();return}
+    let h=`<p class="prog">Лабіринт ${bi+1} з ${N.maze/MSIZE} · перехрестя ${i+1} з ${MSIZE}</p><div class="q"><button class="spk" aria-label="Послухати">${SPK}</button><p class="fr">Яка дверка означає «${rows[i].w[1]}»?</p></div><div class="maze"><div class="sign">DÉPART · СТАРТ</div>`;
+    rows.forEach((r,k)=>{
+      h+=lane(k===i?(i===0?1:rows[i-1].col):-1);
+      h+=`<div class="wall">${r.doors.map((d,c)=>{const past=k<i,now=k===i;
+        const cls=past?(c===r.col?'door open':'door shut'):now?'door':'door locked';
+        return `<button class="${cls}" data-c="${c}" ${now?'':'disabled'}>${now||(past&&c===r.col)?d[0]:''}</button>`}).join('')}</div>`;
+    });
+    h+=`${lane(-1)}<div class="sign exit">SORTIE · ВИХІД</div></div><p class="fb ${msg?msg[0]:''}">${msg?msg[1]:''}</p>`;
+    box.innerHTML=h;
+    box.querySelector('.spk').onclick=()=>say(rows[i].w[0]);
+    box.querySelectorAll('.door:not(:disabled)').forEach(b=>b.onclick=()=>{
+      const c=+b.dataset.c,r=rows[i];say(r.doors[c][0]);
+      if(c===r.col){const first=!tried;if(first)win('maze');done('maze');tried=false;
+        b.classList.add('open');box.querySelectorAll('.door').forEach(x=>x.disabled=true);
+        setTimeout(()=>draw(['ok',(first?'Bravo! +1 ★  ':'Правильно!  ')+r.w[0]+' — '+r.w[1]]),700)}
+      else{tried=true;b.classList.add('dead');b.disabled=true;b.textContent='Тупик!';const fb=box.querySelector('.fb');fb.className='fb no';fb.textContent='Cul-de-sac! Це не та дверка, спробуй іншу.'}
+    });
+  };
+  draw();
+}
+
+/* ---------- words: listen to every word ---------- */
+function words(app){
+  const ALL='Усі слова';let cur=ALL,playing=false;
+  app.innerHTML=`<section class="box"><h2>Mes mots · Мої слова</h2><p class="hint">Натисни на слово, щоб послухати його. Кнопка «Прослухати все» прочитає всі слова по черзі.</p><div class="chips" id="wt">${[ALL,...Object.keys(VOC)].map(k=>`<button class="chip" data-k="${k}">${k}</button>`).join('')}</div><button class="next play" id="pa">▶ Прослухати все</button><div id="wl"></div></section>`;
+  const list=()=>cur===ALL?Object.entries(VOC):[[cur,VOC[cur]]];
+  const stop=()=>{playing=false;try{speechSynthesis.cancel()}catch(e){}$('#pa').textContent='▶ Прослухати все';app.querySelectorAll('.wrow').forEach(r=>r.classList.remove('on'))};
+  const draw=()=>{stop();app.querySelectorAll('#wt .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===cur));
+    const wl=$('#wl');wl.innerHTML='';
+    list().forEach(([topic,ws])=>{const h=document.createElement('h3');h.className='wt';h.textContent=topic;wl.appendChild(h);
+      ws.forEach(([f,u])=>{const r=document.createElement('button');r.className='wrow';r.innerHTML=`<span class="spk sm">${SPK}</span><b></b><span class="u"></span>`;r.querySelector('b').textContent=f;r.querySelector('.u').textContent=u;r.dataset.f=f;r.onclick=()=>{stop();say(f)};wl.appendChild(r)})});
+  };
+  function playFrom(rows,k){
+    if(!playing||k>=rows.length)return stop();
+    rows.forEach(r=>r.classList.remove('on'));const r=rows[k];r.classList.add('on');r.scrollIntoView({block:'nearest',behavior:'smooth'});
+    let moved=false;const go=()=>{if(moved)return;moved=true;setTimeout(()=>playFrom(rows,k+1),700)};
+    try{speechSynthesis.cancel();const ut=new SpeechSynthesisUtterance(r.dataset.f.replace('…',''));ut.lang='fr-FR';ut.rate=.8;const v=voices.find(v=>/^fr/i.test(v.lang));if(v)ut.voice=v;ut.onend=go;ut.onerror=go;speechSynthesis.speak(ut);setTimeout(go,6000)}catch(e){go()}
+  }
+  $('#pa').onclick=()=>{if(playing)return stop();playing=true;$('#pa').textContent='■ Зупинити';playFrom([...app.querySelectorAll('.wrow')],0)};
+  app.querySelectorAll('#wt .chip').forEach(c=>c.onclick=()=>{cur=c.dataset.k;draw()});
+  draw();
+}
+
+const VIEWS={
+ words,
+ pets:app=>{app.innerHTML=`<section class="box"><h2>Mes animaux · Мої тварини</h2><p class="hint">Qu’est-ce que c’est? — Що це? Відповідай реченням «C’est…» (Це…) або знайди тварину.</p><div id="aq"></div></section>`;run($('#aq'),'pets',petsGen,petsQuiz)},
+ family:app=>{app.innerHTML=`<section class="box"><h2>Ma famille · Моя сім’я</h2><p class="hint">Qui est-ce? — Хто це? (про людей). Qu’est-ce que c’est? — Що це? (про речі).</p><div id="fq"></div></section>`;run($('#fq'),'family',familyGen,familyQuiz)},
+ games:app=>{app.innerHTML=`<section class="box"><h2>Je joue · Ігри й речення</h2><p class="hint">Спершу вибери, хто у що грає, потім склади речення зі слів.</p><div id="gq"></div></section>`;run($('#gq'),'games',gamesGen,gamesQuiz)},
+ de:app=>{app.innerHTML=`<section class="box"><h2>Правило: «de» — чий?</h2>${RULES}</section><section class="box"><h2>Вправи на «de»</h2><p class="hint">Підстав de, d’, du, de la, de l’ або des, вибери правильне речення чи склади його.</p><div id="dq"></div></section>`;
+   app.querySelectorAll('.rules .spk').forEach(b=>b.onclick=()=>say(b.dataset.s));run($('#dq'),'de',deGen,deQuiz)},
+ letters:app=>{app.innerHTML=`<section class="box"><h2>Écris le mot · Склади слово</h2><p class="hint">Натискай літери по порядку, щоб скласти французьке слово.</p><div id="lq"></div></section>`;run($('#lq'),'letters',spellGen,spellQuiz)},
+ maze:app=>{app.innerHTML=`<section class="box"><h2>Le labyrinthe · Лабіринт</h2><p class="hint">Допоможи котику вибратися! На кожному перехресті відкрий дверку з правильним французьким словом.</p><div id="mz"></div></section>`;maze($('#mz'))},
+ pairs:app=>{app.innerHTML=`<section class="box"><h2>Trouve les paires · Знайди пари</h2><div id="pp"></div></section>`;run($('#pp'),'pairs',pairsGen,pairs)}
+};
+function show(t){if(!VIEWS[t])t='words';document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));VIEWS[t]($('#app'));try{localStorage.setItem('fr8tab3',t)}catch(e){}}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
+let start='words';try{start=localStorage.getItem('fr8tab3')||'words'}catch(e){}
+total();show(start);
+}
+</script>
+</body>
+</html>
